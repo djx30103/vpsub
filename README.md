@@ -28,6 +28,8 @@
 |:-------:|:---------:|:---------:|:-------------:|
 | BandwagonHost | ✅ | ✅ | `api_id`: VEID<br>`api_key`: API KEY |
 | RackNerd | ✅ | ✅<br>每月 1 日（美西时区）<sup><a href="https://lowendtalk.com/discussion/185395/racknerd-vps-bandwidth">[1]</a></sup> | `api_id`: API Hash<br>`api_key`: API Key |
+| VMRack | ✅ | ✅ | `api_id`: AccessKey:实例 ID<br>`api_key`: SecretKey |
+| CloudCone | ✅ | — | `api_id`: API Hash:实例 ID<br>`api_key`: API Key |
 | 更多服务商 | 🔄 | 🔄 | 敬请期待 |
 | Passthrough * | — | — | `api_id`: 无需<br>`api_key`: 无需 |
 

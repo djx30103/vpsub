@@ -17,6 +17,11 @@ func DoGetRequest(ctx context.Context, httpCli *http.Client, requestURL string) 
 	if err != nil {
 		return nil, fmt.Errorf("failed to create service info request: %w", err)
 	}
+	return DoRequest(httpCli, req)
+}
+
+// DoRequest 执行已构造的服务商查询请求，并读取成功响应的内容。
+func DoRequest(httpCli *http.Client, req *http.Request) ([]byte, error) {
 	req.Header.Set("User-Agent", providerRequestUserAgent)
 
 	resp, err := httpCli.Do(req)

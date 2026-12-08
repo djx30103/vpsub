@@ -1,5 +1,5 @@
 # 使用多阶段构建
-FROM golang:1.26-alpine AS builder
+FROM golang:1.27.3-alpine AS builder
 
 WORKDIR /build
 

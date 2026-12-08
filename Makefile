@@ -11,8 +11,8 @@ run:
 .PHONY: lint
 # 代码检查
 lint:
-	mise x golangci-lint@2.11.4 -- golangci-lint fmt
-	mise x golangci-lint@2.11.4 -- golangci-lint run -v --timeout=10m  --allow-parallel-runners
+	mise x golangci-lint@2.15.0 -- golangci-lint fmt
+	mise x golangci-lint@2.15.0 -- golangci-lint run -v --timeout=10m  --allow-parallel-runners
 
 .PHONY: build
 # 编译
