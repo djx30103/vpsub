@@ -49,8 +49,18 @@ func TestGetServiceInfo_处理实例流量响应(t *testing.T) {
 		wantErr  string
 	}{
 		{
-			name:     "TB配额和小数GB用量",
-			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":2,"unit":"2","used_gb":"0.000000003","reset_at":"1731536000"}}}}}`,
+			name:     "读取精确字节数",
+			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":100,"unit":1,"used":"1073741825","reset_at":"1731536000"}}}}}`,
+			want: &base.APIResponseInfo{
+				Upload:   bytesize.GB / 2,
+				Download: bytesize.GB/2 + 1,
+				Total:    100 * bytesize.GB,
+				Expire:   resetAt,
+			},
+		},
+		{
+			name:     "TB配额和数字字节数",
+			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":2,"unit":"2","used":3,"reset_at":"1731536000"}}}}}`,
 			want: &base.APIResponseInfo{
 				Upload:   1,
 				Download: 2,
@@ -59,11 +69,11 @@ func TestGetServiceInfo_处理实例流量响应(t *testing.T) {
 			},
 		},
 		{
-			name: "GB配额和零用量",
+			name: "零字节用量",
 			response: `{
 				"code":12156200,
 				"message":"Success",
-				"data":{"server":{"network":{"traffic":{"quota":100,"unit":1,"used_gb":"0","reset_at":"1731536000"}}}}
+				"data":{"server":{"network":{"traffic":{"quota":100,"unit":1,"used":0,"reset_at":"1731536000"}}}}
 			}`,
 			want: &base.APIResponseInfo{
 				Total:  100 * bytesize.GB,
@@ -72,7 +82,7 @@ func TestGetServiceInfo_处理实例流量响应(t *testing.T) {
 		},
 		{
 			name:     "无限配额和未知重置时间",
-			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":0,"unit":1,"used_gb":2,"reset_at":null}}}}}`,
+			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":0,"unit":1,"used":"2147483648","reset_at":null}}}}}`,
 			want: &base.APIResponseInfo{
 				Upload:   bytesize.GB,
 				Download: bytesize.GB,
@@ -85,20 +95,20 @@ func TestGetServiceInfo_处理实例流量响应(t *testing.T) {
 		},
 		{
 			name:     "缺少配额",
-			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"used_gb":2}}}}}`,
+			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"used":"2147483648"}}}}}`,
 			want: &base.APIResponseInfo{
 				Upload:   bytesize.GB,
 				Download: bytesize.GB,
 			},
 		},
 		{
-			name:     "缺少用量",
-			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":1,"unit":1,"used_gb":null}}}}}`,
+			name:     "字节用量为空时忽略旧字段",
+			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":1,"unit":1,"used":null,"used_gb":"2"}}}}}`,
 			want:     &base.APIResponseInfo{Total: bytesize.GB},
 		},
 		{
 			name:     "未知配额单位",
-			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":1,"unit":"0","used_gb":120,"reset_at":1731536000}}}}}`,
+			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":1,"unit":"0","used":"128849018880","reset_at":1731536000}}}}}`,
 			want: &base.APIResponseInfo{
 				Upload:   60 * bytesize.GB,
 				Download: 60 * bytesize.GB,
@@ -117,7 +127,7 @@ func TestGetServiceInfo_处理实例流量响应(t *testing.T) {
 		},
 		{
 			name:     "用量格式错误",
-			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":100,"unit":1,"used_gb":"bad"}}}}}`,
+			response: `{"code":12156200,"data":{"server":{"network":{"traffic":{"quota":100,"unit":1,"used":"bad"}}}}}`,
 			wantErr:  "decode vmrack service info",
 		},
 		{

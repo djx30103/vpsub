@@ -40,7 +40,7 @@ type Client struct {
 type trafficInfo struct {
 	Quota   float64     `json:"quota"`
 	Unit    json.Number `json:"unit"`
-	UsedGB  json.Number `json:"used_gb"`
+	Used    json.Number `json:"used"` // 已用流量（字节）
 	ResetAt json.Number `json:"reset_at"`
 }
 
@@ -126,17 +126,16 @@ func parseServiceInfoResponse(body []byte) (*base.APIResponseInfo, error) {
 		return nil, errors.New("vmrack traffic quota is out of byte range")
 	}
 
-	var usedGB float64
-	if traffic.UsedGB != "" {
-		var err error
-		usedGB, err = traffic.UsedGB.Float64()
+	var used int64
+	if traffic.Used != "" {
+		usedBytes, err := traffic.Used.Int64()
 		if err != nil {
-			return nil, fmt.Errorf("parse vmrack used_gb: %w", err)
+			return nil, fmt.Errorf("parse vmrack used: %w", err)
 		}
-	}
-	usedBytes := math.Round(usedGB * float64(bytesize.GB))
-	if usedGB < 0 || usedBytes >= 1<<63 {
-		return nil, errors.New("vmrack used_gb is out of byte range")
+		if usedBytes < 0 {
+			return nil, errors.New("vmrack used cannot be negative")
+		}
+		used = usedBytes
 	}
 
 	var expire int64
@@ -152,7 +151,6 @@ func parseServiceInfoResponse(body []byte) (*base.APIResponseInfo, error) {
 	}
 
 	// 接口仅提供合计用量，拆分后保留完整的字节数。
-	used := int64(usedBytes)
 	upload := used / 2
 	return &base.APIResponseInfo{
 		Upload:   upload,
